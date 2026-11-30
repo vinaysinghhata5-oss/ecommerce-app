@@ -1,6 +1,6 @@
 # PR:   test -> lint -> build + vulnerability scan (no push)
-# main: same, then push images to Docker Hub and bump the dev overlay tag in git.
-#       Argo CD sees the commit and deploys it (GitOps: git is the source of truth).
+# main: same, then push images to Docker Hub and commit the new tag to the
+#       ecommerce-gitops repo (dev overlay). Argo CD deploys from that repo.
 name: ci
 
 on:
@@ -10,7 +10,6 @@ on:
     branches: [main]
     paths:
       - "services/**"
-      - "k8s/base/**"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
 
@@ -54,12 +53,6 @@ jobs:
         with:
           recursive: true
           dockerfile: Dockerfile
-      - name: kubeconform (manifest schemas)
-        run: |
-          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz
-          for o in dev prod; do
-            kubectl kustomize "k8s/overlays/$o" | ./kubeconform -strict -summary -ignore-missing-schemas
-          done
 
   build:
     needs: [test-api, lint]
@@ -124,35 +117,42 @@ jobs:
           sbom: true
 
   deploy-dev:
-    name: bump dev image tags (GitOps)
+    name: update dev in ecommerce-gitops
     needs: build
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: write
     concurrency:
       group: gitops-dev
       cancel-in-progress: false
+    env:
+      GITOPS_REPO: ${{ vars.GITOPS_REPO || 'vinaysinghhata5-oss/ecommerce-gitops' }}
+      TAG: ${{ needs.build.outputs.tag }}
     steps:
+      # SSH deploy key with write access to the GitOps repo only (not a personal token).
       - uses: actions/checkout@v5
-      - name: Set image tags in k8s/overlays/dev
-        env:
-          TAG: ${{ needs.build.outputs.tag }}
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          ssh-key: ${{ secrets.GITOPS_DEPLOY_KEY }}
+          path: gitops
+
+      - name: Set image tags in apps/ecommerce/overlays/dev
+        working-directory: gitops/apps/ecommerce/overlays/dev
         run: |
-          cd k8s/overlays/dev
-          kustomize edit set image "ecommerce-api=docker.io/${DOCKERHUB_USER}/ecommerce-api:${TAG}"
-          kustomize edit set image "ecommerce-frontend=docker.io/${DOCKERHUB_USER}/ecommerce-frontend:${TAG}"
+          kustomize edit set image \
+            "ecommerce-api=docker.io/${DOCKERHUB_USER}/ecommerce-api:${TAG}" \
+            "ecommerce-frontend=docker.io/${DOCKERHUB_USER}/ecommerce-frontend:${TAG}"
           git diff --stat
+
       - name: Commit and push
-        env:
-          TAG: ${{ needs.build.outputs.tag }}
+        working-directory: gitops
         run: |
-          git config user.name "github-actions[bot]"
+          git config user.name "ecommerce-app-ci"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add k8s/overlays/dev/kustomization.yaml
+          git add apps/ecommerce/overlays/dev/kustomization.yaml
           git diff --cached --quiet && { echo "No change"; exit 0; }
-          git commit -m "deploy(dev): ${TAG}"
-          # Commits made with GITHUB_TOKEN don't trigger workflows, so no CI loop.
+          git commit -m "deploy(dev): ecommerce ${TAG}" \
+            -m "Source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}" \
+            -m "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep $((i*5)); done
           exit 1
