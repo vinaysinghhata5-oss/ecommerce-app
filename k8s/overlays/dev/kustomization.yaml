@@ -8,7 +8,7 @@ resources:
 images:
 - name: ecommerce-api
   newName: docker.io/vinay9838/ecommerce-api
-  newTag: sha-8fdf4b8
+  newTag: sha-6a0146e
 - name: ecommerce-frontend
   newName: docker.io/vinay9838/ecommerce-frontend
-  newTag: sha-8fdf4b8
+  newTag: sha-6a0146e
