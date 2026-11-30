@@ -39,7 +39,7 @@ drains pods before they stop (zero 502s on rollout).
 | Pull request | unit tests, `npm audit`, hadolint, kubeconform, image build, **Trivy** (fails on fixable HIGH/CRITICAL). Nothing is pushed. |
 | Merge to `main` | same checks, then push `sha-<commit>` + `latest` to Docker Hub with SBOM and provenance attestations, then CI commits the new tag to `k8s/overlays/dev`. |
 | Argo CD (dev) | auto-sync + self-heal: deploys the commit, reverts manual `kubectl` drift. |
-| Promote | Actions → **promote** opens a PR copying dev's tags to prod. Merge, then sync `ecommerce-prod` in Argo CD. |
+| Promote | Actions → **promote** pushes a branch (link in the job summary) copying dev's tags to prod. Merge, then sync `ecommerce-prod` in Argo CD. |
 | Rollback | `git revert` the deploy commit (or Argo CD History → Rollback). |
 
 Images are tagged by **commit SHA**, never deployed as `latest`, so every running pod

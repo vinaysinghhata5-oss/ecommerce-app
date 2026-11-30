@@ -1,4 +1,6 @@
 # Promote what is running in dev to prod via a pull request (human review).
+# The workflow only pushes a branch; a human opens and merges the PR, so CI
+# never needs permission to create or approve pull requests.
 # After merge, sync ecommerce-prod in Argo CD (prod has no auto-sync).
 name: promote
 
@@ -7,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   promote:
@@ -24,9 +25,8 @@ jobs:
           kustomize edit set image "ecommerce-api=${api}" "ecommerce-frontend=${web}"
           echo "tag=${api##*:}" >> "$GITHUB_OUTPUT"
           git diff
-      - name: Open PR
+      - name: Push promotion branch
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tags.outputs.tag }}
         run: |
           if git diff --quiet; then echo "Prod already matches dev"; exit 0; fi
@@ -36,5 +36,6 @@ jobs:
           git checkout -b "$branch"
           git commit -am "deploy(prod): promote ${TAG} from dev"
           git push -u origin "$branch"
-          gh pr create --title "Promote ${TAG} to prod" \
-            --body "Promotes the image tags currently running in **dev** to **prod**. After merge, sync \`ecommerce-prod\` in Argo CD."
+          url="${{ github.server_url }}/${{ github.repository }}/compare/main...${branch}?expand=1"
+          echo "### Open the promotion PR: [${branch}](${url})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Open the PR: ${url}"
