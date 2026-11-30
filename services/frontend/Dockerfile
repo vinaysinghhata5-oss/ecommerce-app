@@ -3,7 +3,7 @@
 FROM nginxinc/nginx-unprivileged:1.31-alpine
 # Pull Alpine security fixes released after the upstream base image was built
 # (base images lag behind distro patches; the CI Trivy gate catches the gap).
-USER root
+USER 0
 # hadolint ignore=DL3017
 RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
