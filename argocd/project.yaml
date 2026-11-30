@@ -1,0 +1,19 @@
+# Least privilege for this app: only this repo, only its namespaces, and the only
+# cluster-scoped object it may create is its Namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ecommerce
+  namespace: argocd
+spec:
+  description: Summit Outfitters e-commerce app
+  sourceRepos:
+    - https://github.com/vinaysinghhata5-oss/ecommerce-app.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: ecommerce-dev
+    - server: https://kubernetes.default.svc
+      namespace: ecommerce-prod
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

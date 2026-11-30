@@ -1,0 +1,31 @@
+:root { --bg:#f6f7f4; --card:#fff; --ink:#1d2a22; --muted:#5d6b62; --accent:#2f6f4e; --line:#dde3dc; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+.topbar { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; }
+.brand { font-weight:700; font-size:1.15rem; }
+button { font:inherit; cursor:pointer; border:0; border-radius:8px; }
+.cart-button { background:var(--accent); color:#fff; padding:8px 14px; }
+main { max-width:1100px; margin:0 auto; padding:24px 16px; }
+.hero h1 { margin:0 0 4px; font-size:1.8rem; }
+.hero p { margin:0 0 16px; color:var(--muted); }
+.filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.filters button { background:var(--card); border:1px solid var(--line); padding:6px 12px; }
+.filters button.active { background:var(--ink); color:#fff; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+.card .emoji { font-size:3rem; text-align:center; padding:12px 0; }
+.card .cat { color:var(--muted); font-size:.85rem; }
+.card .price { font-weight:700; }
+.card button { background:var(--accent); color:#fff; padding:8px; margin-top:auto; }
+.cart { position:fixed; right:0; top:0; height:100%; width:min(380px,100%); background:var(--card); border-left:1px solid var(--line); padding:20px; overflow:auto; box-shadow:-8px 0 24px rgba(0,0,0,.08); }
+.cart-head { display:flex; justify-content:space-between; align-items:center; }
+.cart-head button { background:none; font-size:1.2rem; }
+.cart ul { list-style:none; padding:0; }
+.cart li { display:flex; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
+.cart li button { background:none; color:#a33; }
+.cart-total { margin:16px 0; }
+#checkout { display:flex; flex-direction:column; gap:8px; }
+#checkout input { padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+#checkout button { background:var(--ink); color:#fff; padding:10px; }
+.message { color:var(--accent); font-weight:600; }
+footer { text-align:center; color:var(--muted); padding:32px; font-size:.85rem; }

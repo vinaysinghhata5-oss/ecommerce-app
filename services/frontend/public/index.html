@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summit Outfitters</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">⛰️ Summit Outfitters</div>
+    <button id="cart-button" class="cart-button" aria-label="Open cart">🛒 <span id="cart-count">0</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Gear for the trail ahead</h1>
+      <p>Demo storefront on Amazon EKS · deployed by Argo CD</p>
+      <div class="filters" id="filters"></div>
+    </section>
+    <section id="products" class="grid" aria-live="polite"></section>
+  </main>
+
+  <aside id="cart" class="cart" hidden>
+    <div class="cart-head">
+      <h2>Your cart</h2>
+      <button id="cart-close" aria-label="Close cart">✕</button>
+    </div>
+    <ul id="cart-items"></ul>
+    <div class="cart-total">Total: <strong id="cart-total">$0.00</strong></div>
+    <form id="checkout">
+      <input id="email" type="email" placeholder="you@example.com" required>
+      <button type="submit">Place order</button>
+    </form>
+    <p id="message" class="message"></p>
+  </aside>
+
+  <footer>API version <span id="version">…</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
