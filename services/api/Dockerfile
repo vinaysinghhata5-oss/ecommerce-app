@@ -7,6 +7,10 @@ RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts
 # ---- runtime: small, non-root, no npm/build tooling needed at runtime ----
 FROM node:22-alpine
 ENV NODE_ENV=production PORT=8080
+# The app never runs npm at runtime; the bundled npm/corepack carry their own CVEs.
+# Removing them shrinks the attack surface (and the image).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
