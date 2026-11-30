@@ -290,15 +290,16 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); }
 @keyframes unfurl { to { transform: scaleX(1); } }
 
 /* ---------- toast ---------- */
+/* Top right, under the cart: where the item just flew, and never over a product's buttons. */
 .toast {
-  position: fixed; left: 50%; bottom: 24px; z-index: 70;
-  max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 6px;
+  position: fixed; top: 76px; right: var(--gutter); z-index: 70;
+  max-width: min(360px, calc(100% - 32px)); padding: 12px 16px; border-radius: 6px;
   background: var(--pine); color: var(--snow); font-weight: 600;
   box-shadow: 0 10px 30px rgb(22 48 43 / 0.3);
-  transform: translate(-50%, calc(100% + 40px)); visibility: hidden;
-  transition: transform 0.35s var(--ease-out), visibility 0s 0.35s;
+  opacity: 0; transform: translateY(-10px); visibility: hidden;
+  transition: opacity 0.25s, transform 0.3s var(--ease-out), visibility 0s 0.3s;
 }
-.toast.show { transform: translate(-50%, 0); visibility: visible; transition: transform 0.35s var(--ease-out); }
+.toast.show { opacity: 1; transform: none; visibility: visible; transition: opacity 0.25s, transform 0.3s var(--ease-out); }
 .toast.error { background: var(--danger); }
 
 .footer { padding: 28px var(--gutter) 40px; border-top: 1px solid var(--lichen); color: var(--muted); font-size: var(--step--1); text-align: center; }
@@ -310,6 +311,9 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); }
   .map { order: -1; max-width: 520px; margin-bottom: 20px; }
   .brand span { font-size: 1.3rem; }
   .cart-button > span:not(.cart-count) { display: none; }
+  .product-art { aspect-ratio: 16 / 9; }
+  .product-art svg { width: 30%; }
+  .toast { right: 16px; left: 16px; max-width: none; top: 68px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
